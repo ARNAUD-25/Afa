@@ -3,7 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
 <title>Act for Agriculture (AFA)</title>
+
+<!-- Thème enregistré : appliqué avant l'affichage pour éviter un flash (même clé que theme.js) -->
+<script>
+  try {
+    const savedTheme = localStorage.getItem("afa-theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+  } catch (err) {
+    // Stockage indisponible : le thème suit le téléphone.
+  }
+</script>
 
 <!-- PWA : permet d'ajouter l'app à l'écran d'accueil avec une icône -->
 <link rel="manifest" href="manifest.json" />
@@ -14,7 +27,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="AFA" />
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" />
+<link rel="stylesheet" href="tokens.css" />
 
 <!-- React (pas de Node.js, pas de npm — tout vient d'un CDN) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -29,12 +43,32 @@
 
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: #EDEAD8; font-family: 'Karla', sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
   button, input, select, textarea { font-family: inherit; }
   button { cursor: pointer; }
+  ::placeholder { color: currentColor; opacity: 0.7; }
   input:focus, textarea:focus, select:focus { outline: none; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: #C8C4AD; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--ink2); border-radius: 4px; }
+
+  /* Auvent : 24 px sous 600 px de large, 32 px au-delà. La marge négative laisse
+     le fond de l'écran apparaître entre les festons. */
+  .awning { display: block; width: 100%; height: 24px; margin-bottom: -10px; flex-shrink: 0; position: relative; z-index: 40; pointer-events: none; }
+  .awning-large { display: none; }
+  @media (min-width: 600px) {
+    .awning { height: 32px; margin-bottom: -12px; }
+    .awning-small { display: none; }
+    .awning-large { display: inline; }
+  }
+
+  /* Sélecteur de thème (écran Profil) */
+  .theme-picker { margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
+  .theme-picker legend { padding: 0; margin-bottom: 8px; font-family: var(--font-title); font-weight: 700; font-size: 14px; color: var(--ink); }
+  .theme-options { display: flex; gap: 8px; }
+  .theme-option { position: relative; flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 14px; cursor: pointer; }
+  .theme-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .theme-option.is-active { border-color: var(--action); background: var(--action); color: var(--on-action); font-weight: 700; }
+  .theme-option:focus-within { outline: 2px solid var(--action); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -71,6 +105,9 @@
     console.warn("Diagnostic IA indisponible :", err.message);
   }
 </script>
+
+<!-- Thème : getTheme() et setTheme(), utilisés par l'écran Profil -->
+<script src="theme.js"></script>
 
 <!-- L'application : contient du JSX, donc transformé par Babel directement dans le navigateur -->
 <script type="text/babel" data-presets="react" src="app.js"></script>

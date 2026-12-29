@@ -1,0 +1,114 @@
+/* Jetons de design AFA : seule source des couleurs et des polices (DESIGN.md, sections 3 et 4).
+   Les valeurs sombres figurent deux fois (thème du téléphone, choix « Sombre ») :
+   toute modification doit être faite dans les deux blocs. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #FFFFFF;
+  --surface: #F7F5EE;
+  --line: #E4E0D0;
+  --ink: #16241A;
+  --ink2: #5B6B5E;
+  --action: #2F7A4A;
+  --on-action: #FFFFFF;
+  --forest: #163527;
+  --gold: #E3A23A;
+  --laterite: #C1440E;
+  --red: #C62828;
+
+  /* Sur fond forêt : mêmes valeurs dans les deux thèmes */
+  --on-forest: #FFFFFF;
+  --on-forest-2: #BFD8C6;
+  --action-on-forest: #5CC486;
+
+  /* Pastilles de statut */
+  --status-neutral-ink: #4A5A4E;
+  --status-neutral-bg: #EEEBE0;
+  --status-pending-ink: #7A4E00;
+  --status-pending-bg: #FBEFD6;
+  --status-success-ink: #1E6A3D;
+  --status-success-bg: #E3F1E7;
+  --status-refused-ink: #A61E1E;
+  --status-refused-bg: #FBE4E4;
+
+  /* Tuiles de remplacement des photos */
+  --tile-green: #DCEBDF;
+  --tile-gold: #F6E6C4;
+  --tile-laterite: #F3D9CC;
+
+  /* Polices (identiques dans les deux thèmes) */
+  --font-title: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Karla", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Roboto Mono", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #0B120E;
+    --surface: #131D17;
+    --line: #24352B;
+    --ink: #EAF2EC;
+    --ink2: #A3B5A8;
+    --action: #5CC486;
+    --on-action: #0B120E;
+    --forest: #163527;
+    --gold: #E3A23A;
+    --laterite: #E8734A;
+    --red: #FF8A80;
+
+    /* Sur fond forêt : mêmes valeurs dans les deux thèmes */
+    --on-forest: #FFFFFF;
+    --on-forest-2: #BFD8C6;
+    --action-on-forest: #5CC486;
+
+    --status-neutral-ink: #B5C7BA;
+    --status-neutral-bg: #1D2A22;
+    --status-pending-ink: #F0C56A;
+    --status-pending-bg: #33280F;
+    --status-success-ink: #7BD9A0;
+    --status-success-bg: #17301F;
+    --status-refused-ink: #FF9A92;
+    --status-refused-bg: #3A1B1B;
+
+    --tile-green: #1A3324;
+    --tile-gold: #3A2E12;
+    --tile-laterite: #3B2116;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0B120E;
+  --surface: #131D17;
+  --line: #24352B;
+  --ink: #EAF2EC;
+  --ink2: #A3B5A8;
+  --action: #5CC486;
+  --on-action: #0B120E;
+  --forest: #163527;
+  --gold: #E3A23A;
+  --laterite: #E8734A;
+  --red: #FF8A80;
+
+  /* Sur fond forêt : mêmes valeurs dans les deux thèmes */
+  --on-forest: #FFFFFF;
+  --on-forest-2: #BFD8C6;
+  --action-on-forest: #5CC486;
+
+  --status-neutral-ink: #B5C7BA;
+  --status-neutral-bg: #1D2A22;
+  --status-pending-ink: #F0C56A;
+  --status-pending-bg: #33280F;
+  --status-success-ink: #7BD9A0;
+  --status-success-bg: #17301F;
+  --status-refused-ink: #FF9A92;
+  --status-refused-bg: #3A1B1B;
+
+  --tile-green: #1A3324;
+  --tile-gold: #3A2E12;
+  --tile-laterite: #3B2116;
+}

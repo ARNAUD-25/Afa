@@ -3,8 +3,8 @@
 // pour l'instant : le contenu (produits, demandes...) a de toute façon
 // besoin d'internet pour se mettre à jour en temps réel.
 
-const CACHE_NAME = "afa-shell-v1";
-const SHELL_FILES = ["./index.html", "./app.js", "./firebaseConfig.js", "./manifest.json"];
+const CACHE_NAME = "afa-shell-v3";
+const SHELL_FILES = ["./index.html", "./tokens.css", "./theme.js", "./app.js", "./firebaseConfig.js", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -49,8 +49,8 @@ function DataIcon({ name, size = 20 }) {
   return <span style={{ fontSize: size, lineHeight: 1 }}>{EMOJI[name] || "•"}</span>;
 }
 const C = {
-  forest: "#163527", leaf: "#3E8E5A", leafBright: "#4FAE6E", laterite: "#C1440E",
-  gold: "#E3A23A", cream: "#F2F0E1", card: "#FFFFFF", ink: "#16241A", inkSoft: "#5B6B5E", line: "#E1DFCC",
+  forest: "var(--forest)", leaf: "var(--action)", leafBright: "var(--action)", laterite: "var(--laterite)",
+  gold: "var(--gold)", cream: "var(--surface)", card: "var(--bg)", ink: "var(--ink)", inkSoft: "var(--ink2)", line: "var(--line)",
 };
 const REGION_COORDS = {
   Kinshasa: { lat: -4.4419, lng: 15.2663 },
@@ -165,13 +165,24 @@ function Spinner({ color = C.leaf, size = 28 }) {
     </div>
   );
 }
-function WaxBand() {
+// Auvent de marché (DESIGN.md, section 5). Couleurs fixes, identiques dans les deux thèmes.
+// Affiché une seule fois, par App. Tailles et point de rupture : classes .awning de index.html.
+function Awning() {
   return (
-    <div style={{ height: 8, display: "flex", flexDirection: "row" }}>
-      {Array.from({ length: 40 }).map((_, i) => (
-        <div key={i} style={{ flex: 1, backgroundColor: [C.gold, C.laterite, C.leaf][i % 3] }} />
-      ))}
-    </div>
+    <svg className="awning" aria-hidden="true">
+      <defs>
+        <pattern id="afa-awning-small" width="40" height="24" patternUnits="userSpaceOnUse">
+          <path d="M0 0H20V14A10 10 0 0 1 0 14Z" fill="#E3A23A" />
+          <path d="M20 0H40V14A10 10 0 0 1 20 14Z" fill="#C1440E" />
+        </pattern>
+        <pattern id="afa-awning-large" width="48" height="32" patternUnits="userSpaceOnUse">
+          <path d="M0 0H24V20A12 12 0 0 1 0 20Z" fill="#E3A23A" />
+          <path d="M24 0H48V20A12 12 0 0 1 24 20Z" fill="#C1440E" />
+        </pattern>
+      </defs>
+      <rect className="awning-small" width="100%" height="24" fill="url(#afa-awning-small)" />
+      <rect className="awning-large" width="100%" height="32" fill="url(#afa-awning-large)" />
+    </svg>
   );
 }
 function Chip({ active, onPress, children }) {
@@ -229,8 +240,8 @@ function BottomNav({ tab, setTab, role }) {
         const IconC = it.Icon;
         return (
           <button key={it.id} onClick={() => setTab(it.id)} style={styles.navItem}>
-            <IconC size={19} color={active ? C.leaf : "#9AA79C"} strokeWidth={active ? 2.4 : 2} />
-            <span style={{ fontSize: 10, color: active ? C.leaf : "#9AA79C", fontWeight: active ? "700" : "500" }}>
+            <IconC size={19} color={active ? C.leaf : C.inkSoft} strokeWidth={active ? 2.4 : 2} />
+            <span style={{ fontSize: 10, color: active ? C.leaf : C.inkSoft, fontWeight: active ? "700" : "500" }}>
               {it.label}
             </span>
           </button>
@@ -305,7 +316,6 @@ function AuthScreen() {
           {mode === "signup" ? "Créez votre compte pour rejoindre le marché." : "Connectez-vous pour continuer."}
         </div>
       </div>
-      <WaxBand />
       <form onSubmit={submit} style={{ padding: 20, display: "flex", flexDirection: "column", gap: 12, maxWidth: 440, margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
         <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
           <button type="button" onClick={() => setMode("login")} style={cx(styles.segment, mode === "login" && styles.segmentActive)}>
@@ -340,7 +350,7 @@ function AuthScreen() {
               placeholder="Code de récupération à 4 chiffres" type="tel" maxLength={4}
               style={styles.authInput}
             />
-            <div style={{ fontSize: 11, color: "#BFD8C6", marginTop: -6 }}>
+            <div style={{ fontSize: 11, color: "var(--on-forest-2)", marginTop: -6 }}>
               À retenir précieusement : si vous oubliez votre mot de passe, ce code permettra à l'équipe AFA de vérifier que c'est bien vous avant de vous aider.
             </div>
             <span style={styles.authLabel}>Vous êtes :</span>
@@ -349,16 +359,16 @@ function AuthScreen() {
               {ROLES.filter((r) => canPublish(r.id)).map((r) => (
                 <button
                   type="button" key={r.id} onClick={() => setRole(r)}
-                  style={cx(styles.roleCard, (role && role.id) === r.id && { borderColor: C.leafBright, backgroundColor: "rgba(79,174,110,0.15)" })}
+                  style={cx(styles.roleCard, (role && role.id) === r.id && { borderColor: "var(--action-on-forest)", backgroundColor: "var(--status-success-bg)" })}
                 >
                   <div style={styles.roleIconWrap}>
                     <DataIcon name={r.icon} size={20} />
                   </div>
                   <div style={{ flex: 1, textAlign: "left" }}>
-                    <div style={styles.roleLabel}>{r.label}</div>
-                    <div style={styles.roleDesc}>{r.desc}</div>
+                    <div style={cx(styles.roleLabel, (role && role.id) === r.id && { color: "var(--status-success-ink)" })}>{r.label}</div>
+                    <div style={cx(styles.roleDesc, (role && role.id) === r.id && { color: "var(--status-success-ink)" })}>{r.desc}</div>
                   </div>
-                  {(role && role.id) === r.id && <CheckCircle size={18} color={C.leafBright} />}
+                  {(role && role.id) === r.id && <CheckCircle size={18} color="var(--status-success-ink)" />}
                 </button>
               ))}
             </div>
@@ -367,16 +377,16 @@ function AuthScreen() {
               {ROLES.filter((r) => !canPublish(r.id) && !isOverseerRole(r.id) && r.id !== "transporteur").map((r) => (
                 <button
                   type="button" key={r.id} onClick={() => setRole(r)}
-                  style={cx(styles.roleCard, (role && role.id) === r.id && { borderColor: C.leafBright, backgroundColor: "rgba(79,174,110,0.15)" })}
+                  style={cx(styles.roleCard, (role && role.id) === r.id && { borderColor: "var(--action-on-forest)", backgroundColor: "var(--status-success-bg)" })}
                 >
                   <div style={styles.roleIconWrap}>
                     <DataIcon name={r.icon} size={20} />
                   </div>
                   <div style={{ flex: 1, textAlign: "left" }}>
-                    <div style={styles.roleLabel}>{r.label}</div>
-                    <div style={styles.roleDesc}>{r.desc}</div>
+                    <div style={cx(styles.roleLabel, (role && role.id) === r.id && { color: "var(--status-success-ink)" })}>{r.label}</div>
+                    <div style={cx(styles.roleDesc, (role && role.id) === r.id && { color: "var(--status-success-ink)" })}>{r.desc}</div>
                   </div>
-                  {(role && role.id) === r.id && <CheckCircle size={18} color={C.leafBright} />}
+                  {(role && role.id) === r.id && <CheckCircle size={18} color="var(--status-success-ink)" />}
                 </button>
               ))}
             </div>
@@ -385,16 +395,16 @@ function AuthScreen() {
               {ROLES.filter((r) => isOverseerRole(r.id) || r.id === "transporteur").map((r) => (
                 <button
                   type="button" key={r.id} onClick={() => setRole(r)}
-                  style={cx(styles.roleCard, (role && role.id) === r.id && { borderColor: C.leafBright, backgroundColor: "rgba(79,174,110,0.15)" })}
+                  style={cx(styles.roleCard, (role && role.id) === r.id && { borderColor: "var(--action-on-forest)", backgroundColor: "var(--status-success-bg)" })}
                 >
                   <div style={styles.roleIconWrap}>
                     <DataIcon name={r.icon} size={20} />
                   </div>
                   <div style={{ flex: 1, textAlign: "left" }}>
-                    <div style={styles.roleLabel}>{r.label}</div>
-                    <div style={styles.roleDesc}>{r.desc}</div>
+                    <div style={cx(styles.roleLabel, (role && role.id) === r.id && { color: "var(--status-success-ink)" })}>{r.label}</div>
+                    <div style={cx(styles.roleDesc, (role && role.id) === r.id && { color: "var(--status-success-ink)" })}>{r.desc}</div>
                   </div>
-                  {(role && role.id) === r.id && <CheckCircle size={18} color={C.leafBright} />}
+                  {(role && role.id) === r.id && <CheckCircle size={18} color="var(--status-success-ink)" />}
                 </button>
               ))}
             </div>
@@ -408,13 +418,13 @@ function AuthScreen() {
           value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mot de passe" type="password"
           style={styles.authInput}
         />
-        {!!error && <span style={styles.authError}>{error}</span>}
+        {!!error && <span style={cx(styles.authError, styles.authErrorOnForest)}>{error}</span>}
         <button
           type="submit"
           disabled={busy || (mode === "signup" && !role)}
-          style={cx(styles.publishBtn, { opacity: (busy || (mode === "signup" && !role)) ? 0.5 : 1 })}
+          style={cx(styles.publishBtn, { backgroundColor: "var(--action-on-forest)", opacity: (busy || (mode === "signup" && !role)) ? 0.5 : 1 })}
         >
-          <span style={styles.publishBtnText}>
+          <span style={cx(styles.publishBtnText, { color: C.forest })}>
             {busy ? "Veuillez patienter..." : mode === "signup" && !role ? "Choisissez un profil ci-dessus" : mode === "signup" ? "Créer mon compte" : "Se connecter"}
           </span>
         </button>
@@ -489,9 +499,9 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
         <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span style={styles.headerTitle}>AFA Marché</span>
           <button onClick={() => setShowCityPicker(true)} style={{ display: "flex", flexDirection: "row", alignItems: "center", background: "none", border: "none", cursor: "pointer" }}>
-            <MapPin size={13} color="#BFD8C6" />
+            <MapPin size={13} color="var(--on-forest-2)" />
             <span style={styles.headerLoc}> {myCity || "Choisir ma ville"}</span>
-            <ChevronDown size={13} color="#BFD8C6" />
+            <ChevronDown size={13} color="var(--on-forest-2)" />
           </button>
         </div>
         <div style={{ display: "flex", flexDirection: "row", gap: 8, marginTop: 12 }}>
@@ -506,7 +516,7 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
           <React.Fragment>
             <div style={{ display: "flex", flexDirection: "row", gap: 8, marginTop: 12 }}>
               <div style={styles.searchBox}>
-                <Search size={16} color="#BFD8C6" />
+                <Search size={16} color="var(--on-forest-2)" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -518,7 +528,7 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
                 onClick={() => setShowFilters((s) => !s)}
                 style={cx(styles.filterBtn, showFilters && { backgroundColor: C.gold })}
               >
-                <SlidersHorizontal size={16} color={showFilters ? C.forest : "#BFD8C6"} />
+                <SlidersHorizontal size={16} color={showFilters ? C.forest : "var(--on-forest-2)"} />
               </button>
             </div>
             {showFilters && (
@@ -530,7 +540,7 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
                       onClick={() => setRegion(r)}
                       style={cx(styles.regionChip, region === r && { backgroundColor: C.gold })}
                     >
-                      <span style={{ color: region === r ? C.forest : "#BFD8C6", fontWeight: "600", fontSize: 11.5 }}>{r}</span>
+                      <span style={{ color: region === r ? C.forest : "var(--on-forest-2)", fontWeight: "600", fontSize: 11.5 }}>{r}</span>
                     </button>
                   ))}
                 </div>
@@ -538,8 +548,8 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
                   onClick={() => (myCity ? setSortByDistance((s) => !s) : setShowCityPicker(true))}
                   style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, background: "none", border: "none", cursor: "pointer" }}
                 >
-                  {sortByDistance ? <CheckSquare size={14} color="#BFD8C6" /> : <Square size={14} color="#BFD8C6" />}
-                  <span style={{ color: "#BFD8C6", fontSize: 12 }}>Trier par proximité{myCity ? ` (depuis ${myCity})` : ""}</span>
+                  {sortByDistance ? <CheckSquare size={14} color="var(--on-forest-2)" /> : <Square size={14} color="var(--on-forest-2)" />}
+                  <span style={{ color: "var(--on-forest-2)", fontSize: 12 }}>Trier par proximité{myCity ? ` (depuis ${myCity})` : ""}</span>
                 </button>
               </React.Fragment>
             )}
@@ -734,7 +744,7 @@ function ProductDetail({ product, visible, onClose, onSendRequest, currentUser, 
         <div style={styles.sectionLabel}>Vendeur</div>
         <div style={styles.sellerCard}>
           <div style={styles.sellerAvatar}>
-            <span style={{ color: "#fff", fontWeight: "700" }}>{product.seller.charAt(0)}</span>
+            <span style={{ color: "var(--on-action)", fontWeight: "700" }}>{product.seller.charAt(0)}</span>
           </div>
           <div>
             <div style={styles.sellerName}>{product.seller}</div>
@@ -840,7 +850,7 @@ function EditProductModal({ product, visible, onClose, onSave, onDelete }) {
         </div>
         {confirmingDelete ? (
           <div style={{ marginTop: 14 }}>
-            <div style={{ color: C.laterite, fontSize: 12.5, marginBottom: 10, textAlign: "center" }}>
+            <div style={{ color: "var(--red)", fontSize: 12.5, marginBottom: 10, textAlign: "center" }}>
               Supprimer définitivement cette annonce ?
             </div>
             <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>
@@ -1008,7 +1018,7 @@ function EspaceFournisseurScreen({ myProducts, currentUser, sellerPaymentMethod,
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={styles.cardTitle}>{p.name}</div>
                 <div style={styles.cardSub}>{p.price}{p.capacity ? ` · ${p.capacity}` : ""}</div>
-                <div style={cx(styles.cardSub, { marginTop: 2, fontWeight: "700", color: p.status === "approuve" ? C.leaf : p.status === "refusee" ? C.laterite : C.gold })}>
+                <div style={cx(styles.cardSub, { marginTop: 2, fontWeight: "700", color: p.status === "approuve" ? C.leaf : p.status === "refusee" ? "var(--red)" : "var(--status-pending-ink)" })}>
                   {PRODUCT_STATUS_LABELS[p.status] || "En attente de validation"}
                 </div>
               </div>
@@ -1016,7 +1026,7 @@ function EspaceFournisseurScreen({ myProducts, currentUser, sellerPaymentMethod,
                 <Edit2 size={15} color={C.leaf} />
               </button>
               <button onClick={() => onDeleteProduct(p.id)} style={styles.iconBtn}>
-                <Trash2 size={15} color={C.laterite} />
+                <Trash2 size={15} color="var(--red)" />
               </button>
             </div>
           ))
@@ -1037,13 +1047,13 @@ function EspaceAcheteurScreen({ products, onOpen, myCity, setMyCity, myRequests,
   const [view, setView] = useState("parcourir");
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <div style={{ padding: "12px 16px 0" }}>
+      <div style={{ padding: "12px 16px 0", marginTop: 12 }}>
         <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
           <button onClick={() => setView("parcourir")} style={cx(styles.segment, view === "parcourir" && styles.segmentActive, { backgroundColor: view === "parcourir" ? C.leafBright : C.card, border: "1px solid " + C.line })}>
-            <span style={cx(styles.segmentText, view === "parcourir" && styles.segmentTextActive, { color: view === "parcourir" ? C.forest : C.inkSoft })}>Parcourir</span>
+            <span style={cx(styles.segmentText, view === "parcourir" && styles.segmentTextActive, { color: view === "parcourir" ? "var(--on-action)" : C.inkSoft })}>Parcourir</span>
           </button>
           <button onClick={() => setView("demandes")} style={cx(styles.segment, view === "demandes" && styles.segmentActive, { backgroundColor: view === "demandes" ? C.leafBright : C.card, border: "1px solid " + C.line })}>
-            <span style={cx(styles.segmentText, view === "demandes" && styles.segmentTextActive, { color: view === "demandes" ? C.forest : C.inkSoft })}>Mes demandes</span>
+            <span style={cx(styles.segmentText, view === "demandes" && styles.segmentTextActive, { color: view === "demandes" ? "var(--on-action)" : C.inkSoft })}>Mes demandes</span>
           </button>
         </div>
       </div>
@@ -1103,7 +1113,7 @@ function ContactScreen() {
         {AFA_CONTACTS.map((c, i) => (
           <div key={i} style={styles.sellerCard}>
             <div style={styles.sellerAvatar}>
-              {c.icon === "mail" ? <Mail size={18} color="#fff" /> : <Phone size={18} color="#fff" />}
+              {c.icon === "mail" ? <Mail size={18} color="var(--on-action)" /> : <Phone size={18} color="var(--on-action)" />}
             </div>
             <div>
               <div style={styles.sellerName}>{c.label}</div>
@@ -1223,10 +1233,10 @@ function ConnaissancesScreen() {
       <div style={{ padding: "12px 16px 0" }}>
         <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
           <button onClick={() => setView("articles")} style={cx(styles.segment, { backgroundColor: view === "articles" ? C.leafBright : C.card, border: "1px solid " + C.line })}>
-            <span style={cx(styles.segmentText, { color: view === "articles" ? C.forest : C.inkSoft })}>Articles</span>
+            <span style={cx(styles.segmentText, { color: view === "articles" ? "var(--on-action)" : C.inkSoft })}>Articles</span>
           </button>
           <button onClick={() => setView("diagnostic")} style={cx(styles.segment, { backgroundColor: view === "diagnostic" ? C.leafBright : C.card, border: "1px solid " + C.line })}>
-            <span style={cx(styles.segmentText, { color: view === "diagnostic" ? C.forest : C.inkSoft })}>Diagnostic IA</span>
+            <span style={cx(styles.segmentText, { color: view === "diagnostic" ? "var(--on-action)" : C.inkSoft })}>Diagnostic IA</span>
           </button>
         </div>
       </div>
@@ -1362,7 +1372,7 @@ function ContenusScreen({ articles, onPublish, onDelete }) {
               </div>
               {a.id && (
                 <button onClick={() => onDelete(a.id)} style={styles.iconBtn}>
-                  <Trash2 size={15} color={C.laterite} />
+                  <Trash2 size={15} color="var(--red)" />
                 </button>
               )}
             </div>
@@ -1743,10 +1753,10 @@ function FinancesScreen({ requests }) {
       <div style={{ padding: "12px 16px 0" }}>
         <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
           <button onClick={() => setView("resume")} style={cx(styles.segment, view === "resume" && styles.segmentActive, { backgroundColor: view === "resume" ? C.leafBright : C.card, border: "1px solid " + C.line })}>
-            <span style={cx(styles.segmentText, view === "resume" && styles.segmentTextActive, { color: view === "resume" ? C.forest : C.inkSoft })}>Résumé</span>
+            <span style={cx(styles.segmentText, view === "resume" && styles.segmentTextActive, { color: view === "resume" ? "var(--on-action)" : C.inkSoft })}>Résumé</span>
           </button>
           <button onClick={() => setView("toutes")} style={cx(styles.segment, view === "toutes" && styles.segmentActive, { backgroundColor: view === "toutes" ? C.leafBright : C.card, border: "1px solid " + C.line })}>
-            <span style={cx(styles.segmentText, view === "toutes" && styles.segmentTextActive, { color: view === "toutes" ? C.forest : C.inkSoft })}>Toutes les demandes</span>
+            <span style={cx(styles.segmentText, view === "toutes" && styles.segmentTextActive, { color: view === "toutes" ? "var(--on-action)" : C.inkSoft })}>Toutes les demandes</span>
           </button>
         </div>
       </div>
@@ -1790,9 +1800,9 @@ function FinancesScreen({ requests }) {
         <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>
           <div style={cx(styles.statBox, { backgroundColor: C.forest })}>
             {formatTotals(totalConfirmed).map((line, i) => (
-              <div key={i} style={cx(styles.statValue, { color: "#fff", fontSize: 15 })}>{line}</div>
+              <div key={i} style={cx(styles.statValue, { color: "var(--on-forest)", fontSize: 15 })}>{line}</div>
             ))}
-            <div style={cx(styles.statLabel, { color: "#BFD8C6" })}>Total confirmé</div>
+            <div style={cx(styles.statLabel, { color: "var(--on-forest-2)" })}>Total confirmé</div>
           </div>
           <div style={styles.statBox}>
             {formatTotals(totalPending).map((line, i) => (
@@ -1945,6 +1955,32 @@ function ChangePasswordEditor() {
     </React.Fragment>
   );
 }
+const THEME_CHOICES = [
+  { id: "system", label: "Système" },
+  { id: "light", label: "Clair" },
+  { id: "dark", label: "Sombre" },
+];
+function ThemePicker() {
+  const [theme, setThemeState] = useState(getTheme);
+  const choose = (id) => {
+    setTheme(id);
+    setThemeState(id);
+  };
+  return (
+    <fieldset className="theme-picker">
+      <legend>Thème</legend>
+      <div className="theme-options">
+        {THEME_CHOICES.map((t) => (
+          <label key={t.id} className={theme === t.id ? "theme-option is-active" : "theme-option"}>
+            <input type="radio" name="theme" value={t.id} checked={theme === t.id} onChange={() => choose(t.id)} />
+            {theme === t.id && <Check size={14} strokeWidth={3} />}
+            <span>{t.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 function ProfilScreen({ profile, products, myProducts = [], myRequests, onSavePaymentInfo, onSaveContactPhone }) {
   const roleInfo = ROLES.find((r) => r.id === profile.role);
   const teamLabel = isAdminRole(profile.role) ? "Équipe AFA — Admin" : isFinancierRole(profile.role) ? "Équipe AFA — Financier" : null;
@@ -2041,6 +2077,7 @@ function ProfilScreen({ profile, products, myProducts = [], myRequests, onSavePa
             onSave={onSaveContactPhone}
           />
         )}
+        <ThemePicker />
         <div style={cx(styles.sectionLabel, { marginTop: 8 })}>Compte</div>
         {!!profile.rccm && (
           <div style={styles.profileRow}>
@@ -2312,17 +2349,18 @@ function App() {
   if (authLoading) {
     return (
       <div style={{ display: "flex", flex: 1, minHeight: "100vh", backgroundColor: C.forest, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={C.leafBright} size={36} />
+        <Spinner color="var(--action-on-forest)" size={36} />
       </div>
     );
   }
   return (
     <div style={styles.phoneShell}>
       <div style={styles.phoneFrame}>
+        <Awning />
         {!authUser || !profile ? (
           <AuthScreen />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+          <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, position: "relative" }}>
             <div style={{ flex: 1, overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" }}>
               {tab === "fournisseur" && canPublish(profile.role) && (
                 <EspaceFournisseurScreen myProducts={myProducts} currentUser={profile.name} sellerPaymentMethod={profile.paymentMethod} sellerPaymentPhone={profile.paymentPhone} onPublish={publish} onEditProduct={updateProduct} onDeleteProduct={deleteProduct} />
@@ -2369,33 +2407,34 @@ function App() {
   );
 }
 const styles = {
-  phoneShell: { display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", backgroundColor: "#EDEAD8", padding: 24, boxSizing: "border-box" },
-  phoneFrame: { width: 400, height: 820, backgroundColor: C.cream, borderRadius: 32, border: "10px solid #111", boxShadow: "0 30px 60px rgba(0,0,0,0.25)", overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" },
-  brandTitle: { fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: C.cream, lineHeight: "32px" },
-  brandSubtitle: { color: "#BFD8C6", fontSize: 13.5, marginTop: 10, lineHeight: "19px" },
-  authInput: { border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10, padding: "10px 12px", fontSize: 13.5, color: "#fff", backgroundColor: "rgba(255,255,255,0.08)" },
-  authLabel: { fontWeight: 700, fontSize: 12, color: "#BFD8C6", marginTop: 4 },
+  phoneShell: { display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", backgroundColor: "var(--bg)", padding: 24, boxSizing: "border-box" },
+  phoneFrame: { width: 400, height: 820, backgroundColor: "var(--bg)", borderRadius: 32, border: "10px solid var(--forest)", boxShadow: "0 30px 60px rgba(0,0,0,0.25)", overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" },
+  brandTitle: { fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: "var(--on-forest)", lineHeight: "32px" },
+  brandSubtitle: { color: "var(--on-forest-2)", fontSize: 13.5, marginTop: 10, lineHeight: "19px" },
+  authInput: { border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10, padding: "10px 12px", fontSize: 13.5, color: "var(--on-forest)", backgroundColor: "rgba(255,255,255,0.08)" },
+  authLabel: { fontWeight: 700, fontSize: 12, color: "var(--on-forest-2)", marginTop: 4 },
   roleGroupLabel: { fontWeight: 800, fontSize: 12.5, color: C.gold, letterSpacing: 0.3, marginBottom: 2 },
-  authError: { color: "#FF8B70", fontSize: 12.5 },
+  authError: { color: "var(--red)", fontSize: 12.5 },
+  authErrorOnForest: { color: "var(--status-refused-ink)", backgroundColor: "var(--status-refused-bg)", boxShadow: "0 0 0 4px var(--status-refused-bg)", borderRadius: 4 },
   roleCard: { display: "flex", flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 14, padding: 14, cursor: "pointer" },
-  roleIconWrap: { width: 42, height: 42, borderRadius: 10, backgroundColor: C.leafBright, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  roleLabel: { fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, color: "#fff" },
-  roleDesc: { fontSize: 12, color: "#BFD8C6", marginTop: 2 },
+  roleIconWrap: { width: 42, height: 42, borderRadius: 10, backgroundColor: "var(--action-on-forest)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  roleLabel: { fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, color: "var(--on-forest)" },
+  roleDesc: { fontSize: 12, color: "var(--on-forest-2)", marginTop: 2 },
   headerBlock: { backgroundColor: C.forest, padding: 16, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
-  headerTitle: { fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: "#fff" },
-  headerLoc: { color: "#BFD8C6", fontSize: 12 },
+  headerTitle: { fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: "var(--on-forest)" },
+  headerLoc: { color: "var(--on-forest-2)", fontSize: 12 },
   searchBox: { flex: 1, display: "flex", flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 10, padding: "9px 12px" },
-  searchInput: { color: "#fff", fontSize: 13, flex: 1, background: "none", border: "none", minWidth: 0 },
+  searchInput: { color: "var(--on-forest)", fontSize: 13, flex: 1, background: "none", border: "none", minWidth: 0 },
   filterBtn: { backgroundColor: "rgba(255,255,255,0.1)", border: "none", borderRadius: 10, width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
   regionChip: { backgroundColor: "rgba(255,255,255,0.1)", border: "none", borderRadius: 999, padding: "5px 10px" },
   segment: { flex: 1, backgroundColor: "rgba(255,255,255,0.08)", border: "none", borderRadius: 10, padding: "8px 0", display: "flex", alignItems: "center", justifyContent: "center" },
-  segmentActive: { backgroundColor: C.leafBright },
-  segmentText: { color: "#BFD8C6", fontWeight: 600, fontSize: 12 },
+  segmentActive: { backgroundColor: "var(--action-on-forest)" },
+  segmentText: { color: "var(--on-forest-2)", fontWeight: 600, fontSize: 12 },
   segmentTextActive: { color: C.forest },
   chip: { border: "1px solid " + C.line, backgroundColor: C.card, borderRadius: 999, padding: "7px 14px", whiteSpace: "nowrap", flexShrink: 0 },
-  chipActive: { borderColor: C.forest, backgroundColor: C.forest },
+  chipActive: { borderColor: "var(--ink)", backgroundColor: C.forest },
   chipText: { color: C.inkSoft, fontWeight: 600, fontSize: 13 },
-  chipTextActive: { color: C.cream },
+  chipTextActive: { color: "var(--on-forest)" },
   countLabel: { fontSize: 12, color: C.inkSoft, fontWeight: 600 },
   emptyText: { display: "block", textAlign: "center", padding: 40, color: C.inkSoft, fontSize: 13 },
   card: { display: "flex", flexDirection: "row", gap: 12, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 12, textAlign: "left" },
@@ -2416,7 +2455,7 @@ const styles = {
   detailName: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 19, color: C.ink, marginTop: 6 },
   detailUnit: { fontSize: 12.5, color: C.inkSoft, marginTop: 4 },
   priceBox: { flex: 1, backgroundColor: C.forest, borderRadius: 14, padding: 14 },
-  priceLabel: { fontSize: 11, color: "#BFD8C6" },
+  priceLabel: { fontSize: 11, color: "var(--on-forest-2)" },
   priceValue: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 15, color: C.gold, marginTop: 2 },
   ratingBox: { flex: 1, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 14 },
   ratingLabel: { fontSize: 11, color: C.inkSoft },
@@ -2428,15 +2467,15 @@ const styles = {
   sellerRegion: { fontSize: 11.5, color: C.inkSoft },
   detailFooter: { padding: 16, borderTop: "1px solid " + C.line, backgroundColor: C.card, flexShrink: 0 },
   contactBtn: { backgroundColor: C.laterite, border: "none", borderRadius: 12, padding: "13px 0", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  contactBtnText: { color: "#fff", fontWeight: 700, fontSize: 13 },
+  contactBtnText: { color: "var(--on-action)", fontWeight: 700, fontSize: 13 },
   formHeader: { backgroundColor: C.forest, padding: 16, flexShrink: 0 },
-  formHeaderSub: { fontSize: 12.5, color: "#BFD8C6", marginTop: 3 },
+  formHeaderSub: { fontSize: 12.5, color: "var(--on-forest-2)", marginTop: 3 },
   photoBox: { border: "1.5px dashed " + C.line, borderRadius: 14, padding: "22px 0", display: "flex", flexDirection: "column", alignItems: "center", backgroundColor: C.card, cursor: "pointer" },
   formLabel: { fontWeight: 700, fontSize: 12, color: C.inkSoft, marginBottom: 6 },
   input: { width: "100%", border: "1px solid " + C.line, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, color: C.ink, backgroundColor: C.card, boxSizing: "border-box" },
   publishBtn: { backgroundColor: C.leaf, border: "none", borderRadius: 12, padding: "13px 0", display: "flex", alignItems: "center", justifyContent: "center" },
-  publishBtnText: { color: "#fff", fontWeight: 700, fontSize: 14 },
-  deleteBtn: { backgroundColor: C.laterite, border: "none", borderRadius: 12, padding: "13px 0", display: "flex", alignItems: "center", justifyContent: "center" },
+  publishBtnText: { color: "var(--on-action)", fontWeight: 700, fontSize: 14 },
+  deleteBtn: { backgroundColor: "var(--red)", border: "none", borderRadius: 12, padding: "13px 0", display: "flex", alignItems: "center", justifyContent: "center" },
   myProductRow: { display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 12, padding: 10 },
   iconBtn: { width: 32, height: 32, borderRadius: 8, backgroundColor: C.cream, border: "none", display: "flex", alignItems: "center", justifyContent: "center", marginLeft: 8, flexShrink: 0 },
   articleCard: { display: "flex", flexDirection: "row", gap: 12, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 14 },
@@ -2449,16 +2488,16 @@ const styles = {
   threadTime: { fontSize: 11, color: C.inkSoft },
   threadLast: { fontSize: 12.5, color: C.inkSoft },
   profileHero: { backgroundColor: C.forest, padding: "28px 18px", display: "flex", flexDirection: "column", alignItems: "center", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, flexShrink: 0 },
-  profileAvatar: { width: 66, height: 66, borderRadius: 33, backgroundColor: C.leafBright, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 },
-  profileName: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 17, color: "#fff" },
-  profileRole: { fontSize: 12.5, color: "#BFD8C6", marginTop: 2 },
+  profileAvatar: { width: 66, height: 66, borderRadius: 33, backgroundColor: "var(--action-on-forest)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  profileName: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 17, color: "var(--on-forest)" },
+  profileRole: { fontSize: 12.5, color: "var(--on-forest-2)", marginTop: 2 },
   profileRow: { display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 12, padding: "13px 14px" },
   profileRowLabel: { fontWeight: 600, fontSize: 13.5, color: C.ink },
   profileRowValue: { fontSize: 12, color: C.inkSoft },
   changeRoleBtn: { marginTop: 8, backgroundColor: "transparent", border: "1px solid " + C.laterite, borderRadius: 12, padding: "12px 0" },
   changeRoleText: { color: C.laterite, fontWeight: 700, fontSize: 13 },
   statBox: { flex: 1, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 12, display: "flex", flexDirection: "column", alignItems: "center" },
-  statValue: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 18, color: C.forest },
+  statValue: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 18, color: "var(--ink)" },
   statLabel: { fontSize: 10.5, color: C.inkSoft, textAlign: "center", marginTop: 3 },
   simNote: { display: "block", fontSize: 11, color: C.inkSoft, fontStyle: "italic", marginTop: 8, lineHeight: "15px" },
   modalOverlay: { position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.4)", display: "flex", flexDirection: "column", justifyContent: "flex-end", zIndex: 30 },
@@ -2469,7 +2508,7 @@ const styles = {
   bubble: { maxWidth: "78%", borderRadius: 14, padding: "9px 13px" },
   bubbleMine: { alignSelf: "flex-end", backgroundColor: C.leaf, borderBottomRightRadius: 4 },
   bubbleTheirs: { alignSelf: "flex-start", backgroundColor: C.card, border: "1px solid " + C.line, borderBottomLeftRadius: 4 },
-  bubbleTextMine: { color: "#fff", fontSize: 13.5 },
+  bubbleTextMine: { color: "var(--on-action)", fontSize: 13.5 },
   bubbleTextTheirs: { color: C.ink, fontSize: 13.5 },
   chatInputRow: { display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTop: "1px solid " + C.line, backgroundColor: C.card, flexShrink: 0 },
   chatInput: { flex: 1, border: "1px solid " + C.line, borderRadius: 18, padding: "10px 14px", fontSize: 13.5, color: C.ink, maxHeight: 100, backgroundColor: C.cream, resize: "none", fontFamily: "Karla, sans-serif" },
