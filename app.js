@@ -186,8 +186,10 @@ function Awning() {
   );
 }
 function Chip({ active, onPress, children }) {
+  // Le navigateur ne fait pas défiler la rangée vers une pastille déjà visible de quelques pixels.
+  const reveal = (e) => e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
   return (
-    <button onClick={onPress} style={cx(styles.chip, active && styles.chipActive)}>
+    <button onClick={onPress} onFocus={reveal} style={cx(styles.chip, active && styles.chipActive)}>
       <span style={cx(styles.chipText, active && styles.chipTextActive)}>{children}</span>
     </button>
   );
@@ -239,9 +241,9 @@ function BottomNav({ tab, setTab, role }) {
         const active = tab === it.id;
         const IconC = it.Icon;
         return (
-          <button key={it.id} onClick={() => setTab(it.id)} style={styles.navItem}>
+          <button key={it.id} className="nav-item" onClick={() => setTab(it.id)} style={styles.navItem}>
             <IconC size={19} color={active ? C.leaf : C.inkSoft} strokeWidth={active ? 2.4 : 2} />
-            <span style={{ fontSize: 10, color: active ? C.leaf : C.inkSoft, fontWeight: active ? "700" : "500" }}>
+            <span style={{ fontSize: "var(--text-xs)", color: active ? C.leaf : C.inkSoft, fontWeight: active ? "700" : "500" }}>
               {it.label}
             </span>
           </button>
@@ -309,7 +311,7 @@ function AuthScreen() {
     setBusy(false);
   };
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, backgroundColor: C.forest, height: "100%", overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+    <div className="on-forest" style={{ display: "flex", flexDirection: "column", flex: 1, backgroundColor: C.forest, height: "100%", overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div style={{ padding: 24, paddingTop: 40, maxWidth: 440, margin: "0 auto", width: "100%" }}>
         <div style={styles.brandTitle}>Act for<br />Agriculture</div>
         <div style={styles.brandSubtitle}>
@@ -338,11 +340,11 @@ function AuthScreen() {
             <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
               <input
                 value={ville} onChange={(e) => setVille(e.target.value)} placeholder="Ville"
-                style={cx(styles.authInput, { flex: 1 })}
+                style={cx(styles.authInput, { flex: 1, minWidth: 0 })}
               />
               <input
                 value={province} onChange={(e) => setProvince(e.target.value)} placeholder="Province"
-                style={cx(styles.authInput, { flex: 1 })}
+                style={cx(styles.authInput, { flex: 1, minWidth: 0 })}
               />
             </div>
             <input
@@ -350,7 +352,7 @@ function AuthScreen() {
               placeholder="Code de récupération à 4 chiffres" type="tel" maxLength={4}
               style={styles.authInput}
             />
-            <div style={{ fontSize: 11, color: "var(--on-forest-2)", marginTop: -6 }}>
+            <div style={{ fontSize: "var(--text-xs)", color: "var(--on-forest-2)", marginTop: -6 }}>
               À retenir précieusement : si vous oubliez votre mot de passe, ce code permettra à l'équipe AFA de vérifier que c'est bien vous avant de vous aider.
             </div>
             <span style={styles.authLabel}>Vous êtes :</span>
@@ -495,10 +497,10 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
   }, [products]);
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <div style={styles.headerBlock}>
+      <div className="on-forest" style={styles.headerBlock}>
         <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span style={styles.headerTitle}>AFA Marché</span>
-          <button onClick={() => setShowCityPicker(true)} style={{ display: "flex", flexDirection: "row", alignItems: "center", background: "none", border: "none", cursor: "pointer" }}>
+          <button onClick={() => setShowCityPicker(true)} style={{ minHeight: "var(--tap-min)", display: "flex", flexDirection: "row", alignItems: "center", background: "none", border: "none", cursor: "pointer" }}>
             <MapPin size={13} color="var(--on-forest-2)" />
             <span style={styles.headerLoc}> {myCity || "Choisir ma ville"}</span>
             <ChevronDown size={13} color="var(--on-forest-2)" />
@@ -540,13 +542,13 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
                       onClick={() => setRegion(r)}
                       style={cx(styles.regionChip, region === r && { backgroundColor: C.gold })}
                     >
-                      <span style={{ color: region === r ? C.forest : "var(--on-forest-2)", fontWeight: "600", fontSize: 11.5 }}>{r}</span>
+                      <span style={{ color: region === r ? C.forest : "var(--on-forest-2)", fontWeight: "600", fontSize: "var(--text-xs)" }}>{r}</span>
                     </button>
                   ))}
                 </div>
                 <button
                   onClick={() => (myCity ? setSortByDistance((s) => !s) : setShowCityPicker(true))}
-                  style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, background: "none", border: "none", cursor: "pointer" }}
+                  style={{ minHeight: "var(--tap-min)", display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, background: "none", border: "none", cursor: "pointer" }}
                 >
                   {sortByDistance ? <CheckSquare size={14} color="var(--on-forest-2)" /> : <Square size={14} color="var(--on-forest-2)" />}
                   <span style={{ color: "var(--on-forest-2)", fontSize: 12 }}>Trier par proximité{myCity ? ` (depuis ${myCity})` : ""}</span>
@@ -559,7 +561,7 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
       {view === "produits" ? (
         <React.Fragment>
           <div style={{ paddingTop: 12, paddingBottom: 12 }}>
-            <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", paddingLeft: 16, paddingRight: 16, gap: 8 }}>
+            <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", marginTop: -4, paddingTop: 4, paddingBottom: 8, paddingLeft: 16, paddingRight: 16, gap: 8 }}>
               <Chip active={cat === "all"} onPress={() => setCat("all")}>Tout</Chip>
               {CATEGORIES.map((c) => (
                 <Chip key={c.id} active={cat === c.id} onPress={() => setCat(c.id)}>{c.label}</Chip>
@@ -601,7 +603,7 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
                     <MapPin size={11} color={C.inkSoft} />
                     <span style={styles.cardSub}> {v.region} · {v.items.length} produit{v.items.length > 1 ? "s" : ""}</span>
                   </div>
-                  <div style={{ fontSize: 11.5, color: C.inkSoft, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.items.join(", ")}</div>
+                  <div style={{ fontSize: "var(--text-xs)", color: C.inkSoft, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.items.join(", ")}</div>
                 </div>
               </div>
             ))
@@ -675,11 +677,11 @@ function RequestSheet({ product, visible, onClose, onSubmit }) {
               ))}
             </div>
             <input style={cx(styles.input, { marginTop: 8 })} placeholder="Numéro Mobile Money (ex : 08X XXX XXXX)" value={paymentPhone} onChange={(e) => setPaymentPhone(e.target.value)} />
-            <div style={{ fontSize: 11, color: C.inkSoft, fontStyle: "italic" }}>
+            <div style={{ fontSize: "var(--text-xs)", color: C.inkSoft, fontStyle: "italic" }}>
               Aucun débit automatique — ce numéro sert à l'équipe AFA pour organiser l'encaissement une fois le devis confirmé.
             </div>
             <div style={{ display: "flex", flexDirection: "row", gap: 10, marginTop: 14 }}>
-              <button onClick={reset} style={styles.cancelBtn}><span style={{ color: C.inkSoft, fontWeight: "600" }}>Annuler</span></button>
+              <button onClick={reset} style={styles.cancelBtn}><span style={styles.cancelBtnText}>Annuler</span></button>
               <button
                 onClick={confirm}
                 disabled={!quantity.trim() || !deliveryLocation.trim() || !paymentMethod || !paymentPhone.trim()}
@@ -810,7 +812,7 @@ function EditProductModal({ product, visible, onClose, onSave, onDelete }) {
       <div className="modal-box" style={styles.orderSheet}>
         <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span style={styles.sectionLabel}>Modifier l'annonce</span>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}><XIcon size={20} color={C.inkSoft} /></button>
+          <button onClick={onClose} style={styles.closeBtn}><XIcon size={20} color={C.inkSoft} /></button>
         </div>
         <div className="modal-scroll" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div>
@@ -855,7 +857,7 @@ function EditProductModal({ product, visible, onClose, onSave, onDelete }) {
             </div>
             <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>
               <button onClick={() => setConfirmingDelete(false)} style={styles.cancelBtn}>
-                <span style={{ color: C.inkSoft, fontWeight: "600" }}>Annuler</span>
+                <span style={styles.cancelBtnText}>Annuler</span>
               </button>
               <button onClick={() => { onDelete(product.id); onClose(); }} style={cx(styles.deleteBtn, { flex: 1 })}>
                 <span style={styles.publishBtnText}>Confirmer la suppression</span>
@@ -924,7 +926,12 @@ function PublishForm({ onPublish, currentUser, sellerPaymentMethod, sellerPaymen
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={cx(styles.sectionLabel, { marginTop: 4 })}>Publier une nouvelle annonce</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 14 }}>
+        <input
+          className="file-input"
+          id={fileInputId} type="file" accept="image/*" onChange={pickPhoto}
+          style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
+        />
         <label htmlFor={fileInputId} style={cx(styles.photoBox, { cursor: "pointer", overflow: "hidden" })}>
           {photoPreview ? (
             <img src={photoPreview} alt="Aperçu" style={{ width: "100%", height: 140, objectFit: "cover", borderRadius: 10 }} />
@@ -935,10 +942,6 @@ function PublishForm({ onPublish, currentUser, sellerPaymentMethod, sellerPaymen
             </React.Fragment>
           )}
         </label>
-        <input
-          id={fileInputId} type="file" accept="image/*" onChange={pickPhoto}
-          style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
-        />
         {!!uploadError && <span style={styles.authError}>{uploadError}</span>}
         <div>
           <div style={styles.formLabel}>Nom du produit</div>
@@ -1080,11 +1083,11 @@ function EspaceAcheteurScreen({ products, onOpen, myCity, setMyCity, myRequests,
                         <div style={cx(styles.profileRowValue, { fontStyle: "italic" })}>{r.quote.conditions}</div>
                       )}
                       <div style={{ display: "flex", flexDirection: "row", gap: 8, marginTop: 8 }}>
-                        <button onClick={() => onConfirmOrder(r.id, "refusee")} style={cx(styles.deleteBtn, { flex: 1, padding: "9px 0" })}>
-                          <span style={cx(styles.publishBtnText, { fontSize: 12.5 })}>Annuler</span>
+                        <button onClick={() => onConfirmOrder(r.id, "refusee")} style={cx(styles.deleteBtn, { flex: 1 })}>
+                          <span style={styles.publishBtnText}>Annuler</span>
                         </button>
-                        <button onClick={() => onConfirmOrder(r.id, "confirmee")} style={cx(styles.publishBtn, { flex: 1, padding: "9px 0" })}>
-                          <span style={cx(styles.publishBtnText, { fontSize: 12.5 })}>Confirmer ma commande</span>
+                        <button onClick={() => onConfirmOrder(r.id, "confirmee")} style={cx(styles.publishBtn, { flex: 1 })}>
+                          <span style={styles.publishBtnText}>Confirmer ma commande</span>
                         </button>
                       </div>
                     </React.Fragment>
@@ -1170,10 +1173,15 @@ function DiagnosticIAScreen() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <div style={{ flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ flex: 1, overflowY: "auto", padding: 16, position: "relative", display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ fontSize: 12, color: C.inkSoft }}>
           Prenez en photo une feuille ou un plant qui semble malade — l'IA donne un premier avis, à confirmer si besoin auprès d'un agronome.
         </div>
+        <input
+          className="file-input"
+          id="diagnostic-photo-input" type="file" accept="image/*" onChange={pickPhoto}
+          style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
+        />
         <label htmlFor="diagnostic-photo-input" style={cx(styles.photoBox, { cursor: "pointer", overflow: "hidden" })}>
           {photoPreview ? (
             <img src={photoPreview} alt="Aperçu" style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10 }} />
@@ -1184,10 +1192,6 @@ function DiagnosticIAScreen() {
             </React.Fragment>
           )}
         </label>
-        <input
-          id="diagnostic-photo-input" type="file" accept="image/*" onChange={pickPhoto}
-          style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
-        />
         <button onClick={diagnose} disabled={!photoFile || loading} style={cx(styles.publishBtn, { opacity: (!photoFile || loading) ? 0.5 : 1 })}>
           <span style={styles.publishBtnText}>{loading ? "Analyse en cours..." : "Diagnostiquer"}</span>
         </button>
@@ -1245,7 +1249,7 @@ function ConnaissancesScreen() {
       ) : (
         <React.Fragment>
       <div style={{ paddingTop: 12, paddingBottom: 12 }}>
-        <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", paddingLeft: 16, paddingRight: 16, gap: 8 }}>
+        <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", marginTop: -4, paddingTop: 4, paddingBottom: 8, paddingLeft: 16, paddingRight: 16, gap: 8 }}>
           {cats.map((c) => <Chip key={c} active={filter === c} onPress={() => setFilter(c)}>{c}</Chip>)}
         </div>
       </div>
@@ -1293,11 +1297,11 @@ function ModerationScreen({ pendingProducts, onApprove, onReject }) {
                 <div style={styles.cardSub}>{p.seller} · {p.region}</div>
                 <div style={cx(styles.cardSub, { marginTop: 2 })}>{p.price}{p.unit ? ` · ${p.unit}` : ""}</div>
                 <div style={{ display: "flex", flexDirection: "row", gap: 8, marginTop: 8 }}>
-                  <button onClick={() => onReject(p.id)} style={cx(styles.deleteBtn, { flex: 1, padding: "9px 0" })}>
-                    <span style={cx(styles.publishBtnText, { fontSize: 12.5 })}>Refuser</span>
+                  <button onClick={() => onReject(p.id)} style={cx(styles.deleteBtn, { flex: 1 })}>
+                    <span style={styles.publishBtnText}>Refuser</span>
                   </button>
-                  <button onClick={() => onApprove(p.id)} style={cx(styles.publishBtn, { flex: 1, padding: "9px 0" })}>
-                    <span style={cx(styles.publishBtnText, { fontSize: 12.5 })}>Valider</span>
+                  <button onClick={() => onApprove(p.id)} style={cx(styles.publishBtn, { flex: 1 })}>
+                    <span style={styles.publishBtnText}>Valider</span>
                   </button>
                 </div>
               </div>
@@ -1346,7 +1350,7 @@ function ContenusScreen({ articles, onPublish, onDelete }) {
         <div>
           <div style={styles.formLabel}>Lien vidéo YouTube (optionnel)</div>
           <input style={styles.input} placeholder="Ex : https://www.youtube.com/watch?v=..." value={form.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} />
-          <div style={{ fontSize: 11, color: C.inkSoft, marginTop: 4 }}>
+          <div style={{ fontSize: "var(--text-xs)", color: C.inkSoft, marginTop: 4 }}>
             Collez le lien complet de la vidéo YouTube (recommandé : 3 à 5 minutes maximum, en non répertorié si vous ne voulez pas qu'elle soit publique sur YouTube).
           </div>
         </div>
@@ -1403,8 +1407,8 @@ function LivraisonsScreen({ myDeliveries, onMarkDelivered }) {
                 <div style={styles.cardTitle}>{r.productName} — {r.quantity}</div>
                 <div style={styles.cardSub}>Prendre chez {r.sellerName} · livrer à {r.deliveryLocation}</div>
                 <div style={cx(styles.cardSub, { marginTop: 2 })}>Pour {r.buyerName}</div>
-                <button onClick={() => onMarkDelivered(r.id)} style={cx(styles.publishBtn, { marginTop: 8, padding: "9px 0" })}>
-                  <span style={cx(styles.publishBtnText, { fontSize: 12.5 })}>Marquer comme livrée</span>
+                <button onClick={() => onMarkDelivered(r.id)} style={cx(styles.publishBtn, { marginTop: 8 })}>
+                  <span style={styles.publishBtnText}>Marquer comme livrée</span>
                 </button>
               </div>
             </div>
@@ -1469,7 +1473,7 @@ function RequestDetailModal({ request, visible, onClose, onSendQuote, onSetStatu
       <div className="modal-box" style={styles.orderSheet}>
         <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span style={styles.sectionLabel}>Demande de {request.buyerName}</span>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}><XIcon size={20} color={C.inkSoft} /></button>
+          <button onClick={onClose} style={styles.closeBtn}><XIcon size={20} color={C.inkSoft} /></button>
         </div>
         <div className="modal-scroll" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={styles.profileRow}>
@@ -1561,7 +1565,7 @@ function RequestDetailModal({ request, visible, onClose, onSendQuote, onSetStatu
                       </button>
                     ))}
                     <button onClick={() => setPickingTransporter(false)} style={styles.cancelBtn}>
-                      <span style={{ color: C.inkSoft, fontWeight: "600" }}>Annuler</span>
+                      <span style={styles.cancelBtnText}>Annuler</span>
                     </button>
                   </React.Fragment>
                 ) : (
@@ -1638,7 +1642,7 @@ function RequestsScreen({ requests, onSendQuote, onSetStatus, onAssignTransporte
         <div style={styles.formHeaderSub}>Traitez les demandes des acheteurs et envoyez un devis</div>
       </div>
       <div style={{ paddingTop: 12, paddingBottom: 12 }}>
-        <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", paddingLeft: 16, paddingRight: 16, gap: 8 }}>
+        <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", marginTop: -4, paddingTop: 4, paddingBottom: 8, paddingLeft: 16, paddingRight: 16, gap: 8 }}>
           {filters.map((f) => (
             <Chip key={f} active={filter === f} onPress={() => setFilter(f)}>{f === "Toutes" ? "Toutes" : REQUEST_STATUS_LABELS[f]}</Chip>
           ))}
@@ -1763,7 +1767,7 @@ function FinancesScreen({ requests }) {
       {view === "toutes" ? (
         <React.Fragment>
           <div style={{ paddingTop: 12, paddingBottom: 12 }}>
-            <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", paddingLeft: 16, paddingRight: 16, gap: 8 }}>
+            <div style={{ display: "flex", flexDirection: "row", overflowX: "auto", marginTop: -4, paddingTop: 4, paddingBottom: 8, paddingLeft: 16, paddingRight: 16, gap: 8 }}>
               {filters.map((f) => (
                 <Chip key={f} active={filter === f} onPress={() => setFilter(f)}>{f === "Toutes" ? "Toutes" : REQUEST_STATUS_LABELS[f]}</Chip>
               ))}
@@ -1864,7 +1868,7 @@ function PaymentInfoEditor({ paymentMethod, paymentPhone, onSave }) {
   return (
     <React.Fragment>
       <div style={cx(styles.sectionLabel, { marginTop: 8 })}>Recevoir mes paiements (Mobile Money)</div>
-      <div style={{ fontSize: 11.5, color: C.inkSoft, marginTop: -6, marginBottom: 2 }}>
+      <div style={{ fontSize: "var(--text-xs)", color: C.inkSoft, marginTop: -6, marginBottom: 2 }}>
         L'équipe AFA utilise ce numéro pour vous reverser l'argent une fois une commande confirmée.
       </div>
       <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -1898,7 +1902,7 @@ function ContactPhoneEditor({ contactPhone, onSave }) {
   return (
     <React.Fragment>
       <div style={cx(styles.sectionLabel, { marginTop: 8 })}>Mon numéro de contact</div>
-      <div style={{ fontSize: 11.5, color: C.inkSoft, marginTop: -6, marginBottom: 2 }}>
+      <div style={{ fontSize: "var(--text-xs)", color: C.inkSoft, marginTop: -6, marginBottom: 2 }}>
         L'équipe AFA utilise ce numéro pour vous assigner une livraison.
       </div>
       <input style={styles.input} placeholder="Ex : +243 XX XXX XXXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
@@ -2407,7 +2411,7 @@ function App() {
 const styles = {
   brandTitle: { fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: "var(--on-forest)", lineHeight: "32px" },
   brandSubtitle: { color: "var(--on-forest-2)", fontSize: 13.5, marginTop: 10, lineHeight: "19px" },
-  authInput: { border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10, padding: "10px 12px", fontSize: 13.5, color: "var(--on-forest)", backgroundColor: "rgba(255,255,255,0.08)" },
+  authInput: { border: "1px solid rgba(255,255,255,0.2)", borderRadius: "var(--radius-control)", minHeight: "var(--control-h)", padding: "10px 12px", fontSize: "var(--text-md)", color: "var(--on-forest)", backgroundColor: "rgba(255,255,255,0.08)" },
   authLabel: { fontWeight: 700, fontSize: 12, color: "var(--on-forest-2)", marginTop: 4 },
   roleGroupLabel: { fontWeight: 800, fontSize: 12.5, color: C.gold, letterSpacing: 0.3, marginBottom: 2 },
   authError: { color: "var(--red)", fontSize: 12.5 },
@@ -2419,15 +2423,15 @@ const styles = {
   headerBlock: { backgroundColor: C.forest, padding: 16, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   headerTitle: { fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: "var(--on-forest)" },
   headerLoc: { color: "var(--on-forest-2)", fontSize: 12 },
-  searchBox: { flex: 1, display: "flex", flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 10, padding: "9px 12px" },
-  searchInput: { color: "var(--on-forest)", fontSize: 13, flex: 1, background: "none", border: "none", minWidth: 0 },
-  filterBtn: { backgroundColor: "rgba(255,255,255,0.1)", border: "none", borderRadius: 10, width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  regionChip: { backgroundColor: "rgba(255,255,255,0.1)", border: "none", borderRadius: 999, padding: "5px 10px" },
-  segment: { flex: 1, backgroundColor: "rgba(255,255,255,0.08)", border: "none", borderRadius: 10, padding: "8px 0", display: "flex", alignItems: "center", justifyContent: "center" },
+  searchBox: { flex: 1, display: "flex", flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.1)", borderRadius: "var(--radius-control)", padding: "0 12px" },
+  searchInput: { color: "var(--on-forest)", fontSize: "var(--text-md)", minHeight: "var(--control-h)", flex: 1, background: "none", border: "none", minWidth: 0 },
+  filterBtn: { backgroundColor: "rgba(255,255,255,0.1)", border: "none", borderRadius: "var(--radius-control)", width: "var(--control-h)", height: "var(--control-h)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  regionChip: { backgroundColor: "rgba(255,255,255,0.1)", border: "none", borderRadius: "var(--radius-chip)", minHeight: "var(--tap-min)", minWidth: "var(--tap-min)", padding: "5px 10px" },
+  segment: { flex: 1, backgroundColor: "rgba(255,255,255,0.08)", border: "none", borderRadius: "var(--radius-control)", minHeight: "var(--tap-min)", padding: "8px 0", display: "flex", alignItems: "center", justifyContent: "center" },
   segmentActive: { backgroundColor: "var(--action-on-forest)" },
   segmentText: { color: "var(--on-forest-2)", fontWeight: 600, fontSize: 12 },
   segmentTextActive: { color: C.forest },
-  chip: { border: "1px solid " + C.line, backgroundColor: C.card, borderRadius: 999, padding: "7px 14px", whiteSpace: "nowrap", flexShrink: 0 },
+  chip: { border: "1px solid " + C.line, backgroundColor: C.card, borderRadius: "var(--radius-chip)", minHeight: "var(--tap-min)", minWidth: "var(--tap-min)", padding: "7px 14px", whiteSpace: "nowrap", flexShrink: 0 },
   chipActive: { borderColor: "var(--ink)", backgroundColor: C.forest },
   chipText: { color: C.inkSoft, fontWeight: 600, fontSize: 13 },
   chipTextActive: { color: "var(--on-forest)" },
@@ -2442,25 +2446,25 @@ const styles = {
   cardPrice: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 13, color: C.laterite },
   cardRating: { fontSize: 12, color: C.inkSoft },
   bottomNav: { display: "flex", flexDirection: "row", borderTop: "1px solid " + C.line, backgroundColor: C.card, padding: "8px 0", paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))", flexShrink: 0 },
-  navItem: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none" },
+  navItem: { flex: 1, minHeight: "var(--tap-min)", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none" },
   fullScreenModal: { position: "absolute", inset: 0, backgroundColor: C.cream, display: "flex", flexDirection: "column" },
   detailHeader: { display: "flex", flexDirection: "row", alignItems: "center", gap: 10, padding: 16, flexShrink: 0 },
-  backBtn: { backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 10, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" },
+  backBtn: { backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: "var(--radius-control)", width: "var(--tap-min)", height: "var(--tap-min)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" },
   detailHeaderTitle: { fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, color: C.ink },
   detailHero: { backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 18, padding: 22, display: "flex", flexDirection: "column", alignItems: "center" },
   detailName: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 19, color: C.ink, marginTop: 6 },
   detailUnit: { fontSize: 12.5, color: C.inkSoft, marginTop: 4 },
   priceBox: { flex: 1, backgroundColor: C.forest, borderRadius: 14, padding: 14 },
-  priceLabel: { fontSize: 11, color: "var(--on-forest-2)" },
+  priceLabel: { fontSize: "var(--text-xs)", color: "var(--on-forest-2)" },
   priceValue: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 15, color: C.gold, marginTop: 2 },
   ratingBox: { flex: 1, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 14 },
-  ratingLabel: { fontSize: 11, color: C.inkSoft },
+  ratingLabel: { fontSize: "var(--text-xs)", color: C.inkSoft },
   ratingValue: { fontWeight: 700, fontSize: 14, color: C.ink },
   sectionLabel: { fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 13, color: C.ink, marginTop: 16, marginBottom: 8 },
   sellerCard: { display: "flex", flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 14 },
   sellerAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.leaf, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
   sellerName: { fontWeight: 700, fontSize: 13.5, color: C.ink },
-  sellerRegion: { fontSize: 11.5, color: C.inkSoft },
+  sellerRegion: { fontSize: "var(--text-xs)", color: C.inkSoft },
   detailFooter: { padding: 16, paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid " + C.line, backgroundColor: C.card, flexShrink: 0 },
   contactBtn: { backgroundColor: C.laterite, border: "none", borderRadius: 12, padding: "13px 0", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center" },
   contactBtnText: { color: "var(--on-action)", fontWeight: 700, fontSize: 13 },
@@ -2468,20 +2472,20 @@ const styles = {
   formHeaderSub: { fontSize: 12.5, color: "var(--on-forest-2)", marginTop: 3 },
   photoBox: { border: "1.5px dashed " + C.line, borderRadius: 14, padding: "22px 0", display: "flex", flexDirection: "column", alignItems: "center", backgroundColor: C.card, cursor: "pointer" },
   formLabel: { fontWeight: 700, fontSize: 12, color: C.inkSoft, marginBottom: 6 },
-  input: { width: "100%", border: "1px solid " + C.line, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, color: C.ink, backgroundColor: C.card, boxSizing: "border-box" },
-  publishBtn: { backgroundColor: C.leaf, border: "none", borderRadius: 12, padding: "13px 0", display: "flex", alignItems: "center", justifyContent: "center" },
-  publishBtnText: { color: "var(--on-action)", fontWeight: 700, fontSize: 14 },
-  deleteBtn: { backgroundColor: "var(--red)", border: "none", borderRadius: 12, padding: "13px 0", display: "flex", alignItems: "center", justifyContent: "center" },
+  input: { width: "100%", border: "1px solid " + C.line, borderRadius: "var(--radius-control)", minHeight: "var(--control-h)", padding: "10px 12px", fontSize: "var(--text-md)", color: C.ink, backgroundColor: C.cream, boxSizing: "border-box" },
+  publishBtn: { backgroundColor: C.leaf, border: "none", borderRadius: "var(--radius-control)", minHeight: "var(--control-h)", padding: "10px 12px", display: "flex", alignItems: "center", justifyContent: "center" },
+  publishBtnText: { color: "var(--on-action)", fontWeight: 700, fontSize: "var(--text-md)" },
+  deleteBtn: { backgroundColor: "var(--red)", border: "none", borderRadius: "var(--radius-control)", minHeight: "var(--control-h)", padding: "10px 12px", display: "flex", alignItems: "center", justifyContent: "center" },
   myProductRow: { display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 12, padding: 10 },
-  iconBtn: { width: 32, height: 32, borderRadius: 8, backgroundColor: C.cream, border: "none", display: "flex", alignItems: "center", justifyContent: "center", marginLeft: 8, flexShrink: 0 },
+  iconBtn: { width: "var(--tap-min)", height: "var(--tap-min)", borderRadius: "var(--radius-control)", backgroundColor: C.cream, border: "none", display: "flex", alignItems: "center", justifyContent: "center", marginLeft: 8, flexShrink: 0 },
   articleCard: { display: "flex", flexDirection: "row", gap: 12, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 14 },
   articleIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: C.cream, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  articleCat: { fontSize: 10, fontWeight: 700, color: C.leaf, letterSpacing: 0.5, marginBottom: 2 },
+  articleCat: { fontSize: "var(--text-xs)", fontWeight: 700, color: C.leaf, letterSpacing: 0.5, marginBottom: 2 },
   articleBody: { fontSize: 12, color: C.inkSoft, marginTop: 4, lineHeight: "17px" },
   threadRow: { display: "flex", flexDirection: "row", alignItems: "center", gap: 12, padding: "13px 18px", borderBottom: "1px solid " + C.line, background: "none", border: "none", width: "100%", boxSizing: "border-box", textAlign: "left" },
   threadAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.gold, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
   threadName: { fontWeight: 700, fontSize: 13.5, color: C.ink },
-  threadTime: { fontSize: 11, color: C.inkSoft },
+  threadTime: { fontSize: "var(--text-xs)", color: C.inkSoft },
   threadLast: { fontSize: 12.5, color: C.inkSoft },
   profileHero: { backgroundColor: C.forest, padding: "28px 18px", display: "flex", flexDirection: "column", alignItems: "center", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, flexShrink: 0 },
   profileAvatar: { width: 66, height: 66, borderRadius: 33, backgroundColor: "var(--action-on-forest)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 },
@@ -2490,17 +2494,19 @@ const styles = {
   profileRow: { display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 12, padding: "13px 14px" },
   profileRowLabel: { fontWeight: 600, fontSize: 13.5, color: C.ink },
   profileRowValue: { fontSize: 12, color: C.inkSoft },
-  changeRoleBtn: { marginTop: 8, backgroundColor: "transparent", border: "1px solid " + C.laterite, borderRadius: 12, padding: "12px 0" },
-  changeRoleText: { color: C.laterite, fontWeight: 700, fontSize: 13 },
+  changeRoleBtn: { marginTop: 8, backgroundColor: "transparent", border: "1px solid " + C.laterite, borderRadius: "var(--radius-control)", minHeight: "var(--control-h)", padding: "10px 12px" },
+  changeRoleText: { color: C.laterite, fontWeight: 700, fontSize: "var(--text-md)" },
   statBox: { flex: 1, backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 14, padding: 12, display: "flex", flexDirection: "column", alignItems: "center" },
   statValue: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 18, color: "var(--ink)" },
-  statLabel: { fontSize: 10.5, color: C.inkSoft, textAlign: "center", marginTop: 3 },
-  simNote: { display: "block", fontSize: 11, color: C.inkSoft, fontStyle: "italic", marginTop: 8, lineHeight: "15px" },
+  statLabel: { fontSize: "var(--text-xs)", color: C.inkSoft, textAlign: "center", marginTop: 3 },
+  simNote: { display: "block", fontSize: "var(--text-xs)", color: C.inkSoft, fontStyle: "italic", marginTop: 8, lineHeight: "15px" },
   modalOverlay: { backgroundColor: "rgba(0,0,0,0.4)" },
   cityPickerBox: { backgroundColor: C.cream },
-  cityRow: { width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid " + C.line, background: "none", border: "none", borderBottomStyle: "solid" },
+  cityRow: { width: "100%", minHeight: "var(--tap-min)", boxSizing: "border-box", display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid " + C.line, background: "none", border: "none", borderBottomStyle: "solid" },
   orderSheet: { backgroundColor: C.cream, display: "flex", flexDirection: "column" },
-  cancelBtn: { padding: "13px 16px", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none" },
+  cancelBtn: { minHeight: "var(--control-h)", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: C.cream, border: "1px solid " + C.line, borderRadius: "var(--radius-control)" },
+  cancelBtnText: { color: C.ink, fontWeight: 700, fontSize: "var(--text-md)" },
+  closeBtn: { width: "var(--tap-min)", height: "var(--tap-min)", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: "none", border: "none", cursor: "pointer" },
   bubble: { maxWidth: "78%", borderRadius: 14, padding: "9px 13px" },
   bubbleMine: { alignSelf: "flex-end", backgroundColor: C.leaf, borderBottomRightRadius: 4 },
   bubbleTheirs: { alignSelf: "flex-start", backgroundColor: C.card, border: "1px solid " + C.line, borderBottomLeftRadius: 4 },
