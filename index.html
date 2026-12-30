@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <title>Act for Agriculture (AFA)</title>
 
@@ -50,6 +50,18 @@
   input:focus, textarea:focus, select:focus { outline: none; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: var(--ink2); border-radius: 4px; }
+
+  /* Conteneur global : tout l'écran, sans défilement propre (chaque écran a sa zone
+     défilante). 100vh sert de repli aux navigateurs sans dvh. Les encoches sont
+     réservées par des marges de sécurité, en vert forêt sous la barre d'état. */
+  .app-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; background: var(--bg); border-top: env(safe-area-inset-top, 0px) solid var(--forest); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  /* Contenu et barre d'onglets : colonne centrée, en attendant la navigation adaptative. */
+  .app-column { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 720px; margin: 0 auto; position: relative; }
+
+  /* Modales : voile sur tout l'écran, boîte centrée qui défile si elle est trop haute. */
+  .modal-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 0 16px; }
+  .modal-box { width: 100%; max-width: 480px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; border-radius: 20px; padding: 20px; }
+  .modal-scroll { flex: 1 1 auto; min-height: 120px; overflow-y: auto; }
 
   /* Auvent : 24 px sous 600 px de large, 32 px au-delà. La marge négative laisse
      le fond de l'écran apparaître entre les festons. */

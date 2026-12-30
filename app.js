@@ -309,7 +309,7 @@ function AuthScreen() {
     setBusy(false);
   };
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, backgroundColor: C.forest, height: "100%", overflowY: "auto" }}>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, backgroundColor: C.forest, height: "100%", overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div style={{ padding: 24, paddingTop: 40, maxWidth: 440, margin: "0 auto", width: "100%" }}>
         <div style={styles.brandTitle}>Act for<br />Agriculture</div>
         <div style={styles.brandSubtitle}>
@@ -609,8 +609,8 @@ function MarcheScreen({ products, onOpen, myCity, setMyCity }) {
         </div>
       )}
       {showCityPicker && (
-        <div style={styles.modalOverlay} onClick={() => setShowCityPicker(false)}>
-          <div style={styles.cityPickerBox} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" style={styles.modalOverlay} onClick={() => setShowCityPicker(false)}>
+          <div className="modal-box" style={styles.cityPickerBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.sectionLabel}>Ma ville (pour la distance)</div>
             {REGIONS.map((r) => (
               <button key={r} onClick={() => { setMyCity(r); setShowCityPicker(false); }} style={styles.cityRow}>
@@ -652,8 +652,8 @@ function RequestSheet({ product, visible, onClose, onSubmit }) {
   };
   if (!product || !visible) return null;
   return (
-    <div style={styles.modalOverlay}>
-      <div style={styles.orderSheet}>
+    <div className="modal-overlay" style={styles.modalOverlay}>
+      <div className="modal-box" style={styles.orderSheet}>
         {step === "form" ? (
           <React.Fragment>
             <div style={styles.sectionLabel}>Faire une demande : {product.name}</div>
@@ -806,13 +806,13 @@ function EditProductModal({ product, visible, onClose, onSave, onDelete }) {
     onClose();
   };
   return (
-    <div style={styles.modalOverlay}>
-      <div style={styles.orderSheet}>
+    <div className="modal-overlay" style={styles.modalOverlay}>
+      <div className="modal-box" style={styles.orderSheet}>
         <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span style={styles.sectionLabel}>Modifier l'annonce</span>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}><XIcon size={20} color={C.inkSoft} /></button>
         </div>
-        <div style={{ maxHeight: 420, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="modal-scroll" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div>
             <div style={styles.formLabel}>Nom du produit</div>
             <input style={styles.input} value={form.name} onChange={(e) => set("name", e.target.value)} />
@@ -1465,13 +1465,13 @@ function RequestDetailModal({ request, visible, onClose, onSendQuote, onSetStatu
     onClose();
   };
   return (
-    <div style={styles.modalOverlay}>
-      <div style={styles.orderSheet}>
+    <div className="modal-overlay" style={styles.modalOverlay}>
+      <div className="modal-box" style={styles.orderSheet}>
         <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span style={styles.sectionLabel}>Demande de {request.buyerName}</span>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}><XIcon size={20} color={C.inkSoft} /></button>
         </div>
-        <div style={{ maxHeight: 420, overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="modal-scroll" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={styles.profileRow}>
             <span style={styles.profileRowLabel}>Produit</span>
             <span style={styles.profileRowValue}>{request.productName}</span>
@@ -2348,67 +2348,63 @@ function App() {
   };
   if (authLoading) {
     return (
-      <div style={{ display: "flex", flex: 1, minHeight: "100vh", backgroundColor: C.forest, alignItems: "center", justifyContent: "center" }}>
+      <div className="app-shell" style={{ backgroundColor: C.forest, alignItems: "center", justifyContent: "center" }}>
         <Spinner color="var(--action-on-forest)" size={36} />
       </div>
     );
   }
   return (
-    <div style={styles.phoneShell}>
-      <div style={styles.phoneFrame}>
-        <Awning />
-        {!authUser || !profile ? (
-          <AuthScreen />
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, position: "relative" }}>
-            <div style={{ flex: 1, overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" }}>
-              {tab === "fournisseur" && canPublish(profile.role) && (
-                <EspaceFournisseurScreen myProducts={myProducts} currentUser={profile.name} sellerPaymentMethod={profile.paymentMethod} sellerPaymentPhone={profile.paymentPhone} onPublish={publish} onEditProduct={updateProduct} onDeleteProduct={deleteProduct} />
-              )}
-              {tab === "acheteur" && canRequest(profile.role) && !canPublish(profile.role) && (
-                loading ? <Spinner /> : (
-                  <EspaceAcheteurScreen products={products} onOpen={setOpenProduct} myCity={myCity} setMyCity={setMyCity} myRequests={requests} onConfirmOrder={setRequestStatus} />
-                )
-              )}
-              {tab === "connaissances" && <ConnaissancesScreen />}
-              {tab === "livraisons" && <LivraisonsScreen myDeliveries={requests} onMarkDelivered={markDelivered} />}
-              {tab === "demandes" && isAdminRole(profile.role) && (
-                <RequestsScreen requests={requests} onSendQuote={sendQuote} onSetStatus={setRequestStatus} onAssignTransporter={assignTransporter} transporters={transporters} />
-              )}
-              {tab === "moderation" && isAdminRole(profile.role) && (
-                <ModerationScreen pendingProducts={pendingProducts} onApprove={approveProduct} onReject={rejectProduct} />
-              )}
-              {tab === "contenus" && isAdminRole(profile.role) && (
-                <ContenusScreen articles={articles} onPublish={publishArticle} onDelete={deleteArticle} />
-              )}
-              {tab === "finances" && isFinancierRole(profile.role) && (
-                <FinancesScreen requests={requests} />
-              )}
-              {tab === "contact" && <ContactScreen />}
-              {tab === "profil" && (
-                <ProfilScreen profile={profile} products={products} myProducts={myProducts} myRequests={requests} onSavePaymentInfo={savePaymentInfo} onSaveContactPhone={saveContactPhone} />
-              )}
-            </div>
-            <BottomNav tab={tab} setTab={setTab} role={profile.role} />
-            <ProductDetail
-              product={openProduct}
-              visible={!!openProduct}
-              onClose={() => setOpenProduct(null)}
-              onSendRequest={sendRequest}
-              currentUser={profile.name}
-              currentRole={profile.role}
-              onEditProduct={updateProduct}
-              onDeleteProduct={deleteProduct}
-            />
+    <div className="app-shell">
+      <Awning />
+      {!authUser || !profile ? (
+        <AuthScreen />
+      ) : (
+        <div className="app-column">
+          <div style={{ flex: 1, overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" }}>
+            {tab === "fournisseur" && canPublish(profile.role) && (
+              <EspaceFournisseurScreen myProducts={myProducts} currentUser={profile.name} sellerPaymentMethod={profile.paymentMethod} sellerPaymentPhone={profile.paymentPhone} onPublish={publish} onEditProduct={updateProduct} onDeleteProduct={deleteProduct} />
+            )}
+            {tab === "acheteur" && canRequest(profile.role) && !canPublish(profile.role) && (
+              loading ? <Spinner /> : (
+                <EspaceAcheteurScreen products={products} onOpen={setOpenProduct} myCity={myCity} setMyCity={setMyCity} myRequests={requests} onConfirmOrder={setRequestStatus} />
+              )
+            )}
+            {tab === "connaissances" && <ConnaissancesScreen />}
+            {tab === "livraisons" && <LivraisonsScreen myDeliveries={requests} onMarkDelivered={markDelivered} />}
+            {tab === "demandes" && isAdminRole(profile.role) && (
+              <RequestsScreen requests={requests} onSendQuote={sendQuote} onSetStatus={setRequestStatus} onAssignTransporter={assignTransporter} transporters={transporters} />
+            )}
+            {tab === "moderation" && isAdminRole(profile.role) && (
+              <ModerationScreen pendingProducts={pendingProducts} onApprove={approveProduct} onReject={rejectProduct} />
+            )}
+            {tab === "contenus" && isAdminRole(profile.role) && (
+              <ContenusScreen articles={articles} onPublish={publishArticle} onDelete={deleteArticle} />
+            )}
+            {tab === "finances" && isFinancierRole(profile.role) && (
+              <FinancesScreen requests={requests} />
+            )}
+            {tab === "contact" && <ContactScreen />}
+            {tab === "profil" && (
+              <ProfilScreen profile={profile} products={products} myProducts={myProducts} myRequests={requests} onSavePaymentInfo={savePaymentInfo} onSaveContactPhone={saveContactPhone} />
+            )}
           </div>
-        )}
-      </div>
+          <BottomNav tab={tab} setTab={setTab} role={profile.role} />
+          <ProductDetail
+            product={openProduct}
+            visible={!!openProduct}
+            onClose={() => setOpenProduct(null)}
+            onSendRequest={sendRequest}
+            currentUser={profile.name}
+            currentRole={profile.role}
+            onEditProduct={updateProduct}
+            onDeleteProduct={deleteProduct}
+          />
+        </div>
+      )}
     </div>
   );
 }
 const styles = {
-  phoneShell: { display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", backgroundColor: "var(--bg)", padding: 24, boxSizing: "border-box" },
-  phoneFrame: { width: 400, height: 820, backgroundColor: "var(--bg)", borderRadius: 32, border: "10px solid var(--forest)", boxShadow: "0 30px 60px rgba(0,0,0,0.25)", overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" },
   brandTitle: { fontFamily: "Sora, sans-serif", fontSize: 26, fontWeight: 800, color: "var(--on-forest)", lineHeight: "32px" },
   brandSubtitle: { color: "var(--on-forest-2)", fontSize: 13.5, marginTop: 10, lineHeight: "19px" },
   authInput: { border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10, padding: "10px 12px", fontSize: 13.5, color: "var(--on-forest)", backgroundColor: "rgba(255,255,255,0.08)" },
@@ -2445,9 +2441,9 @@ const styles = {
   cardSub: { fontSize: 12.5, color: C.inkSoft },
   cardPrice: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 13, color: C.laterite },
   cardRating: { fontSize: 12, color: C.inkSoft },
-  bottomNav: { display: "flex", flexDirection: "row", borderTop: "1px solid " + C.line, backgroundColor: C.card, padding: "8px 0", flexShrink: 0 },
+  bottomNav: { display: "flex", flexDirection: "row", borderTop: "1px solid " + C.line, backgroundColor: C.card, padding: "8px 0", paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))", flexShrink: 0 },
   navItem: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none" },
-  fullScreenModal: { position: "absolute", inset: 0, backgroundColor: C.cream, zIndex: 20, display: "flex", flexDirection: "column" },
+  fullScreenModal: { position: "absolute", inset: 0, backgroundColor: C.cream, display: "flex", flexDirection: "column" },
   detailHeader: { display: "flex", flexDirection: "row", alignItems: "center", gap: 10, padding: 16, flexShrink: 0 },
   backBtn: { backgroundColor: C.card, border: "1px solid " + C.line, borderRadius: 10, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" },
   detailHeaderTitle: { fontFamily: "Sora, sans-serif", fontWeight: 700, fontSize: 15, color: C.ink },
@@ -2465,7 +2461,7 @@ const styles = {
   sellerAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.leaf, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
   sellerName: { fontWeight: 700, fontSize: 13.5, color: C.ink },
   sellerRegion: { fontSize: 11.5, color: C.inkSoft },
-  detailFooter: { padding: 16, borderTop: "1px solid " + C.line, backgroundColor: C.card, flexShrink: 0 },
+  detailFooter: { padding: 16, paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid " + C.line, backgroundColor: C.card, flexShrink: 0 },
   contactBtn: { backgroundColor: C.laterite, border: "none", borderRadius: 12, padding: "13px 0", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center" },
   contactBtnText: { color: "var(--on-action)", fontWeight: 700, fontSize: 13 },
   formHeader: { backgroundColor: C.forest, padding: 16, flexShrink: 0 },
@@ -2500,10 +2496,10 @@ const styles = {
   statValue: { fontFamily: "Sora, sans-serif", fontWeight: 800, fontSize: 18, color: "var(--ink)" },
   statLabel: { fontSize: 10.5, color: C.inkSoft, textAlign: "center", marginTop: 3 },
   simNote: { display: "block", fontSize: 11, color: C.inkSoft, fontStyle: "italic", marginTop: 8, lineHeight: "15px" },
-  modalOverlay: { position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.4)", display: "flex", flexDirection: "column", justifyContent: "flex-end", zIndex: 30 },
-  cityPickerBox: { backgroundColor: C.cream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
+  modalOverlay: { backgroundColor: "rgba(0,0,0,0.4)" },
+  cityPickerBox: { backgroundColor: C.cream },
   cityRow: { width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid " + C.line, background: "none", border: "none", borderBottomStyle: "solid" },
-  orderSheet: { backgroundColor: C.cream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: "85%", display: "flex", flexDirection: "column" },
+  orderSheet: { backgroundColor: C.cream, display: "flex", flexDirection: "column" },
   cancelBtn: { padding: "13px 16px", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none" },
   bubble: { maxWidth: "78%", borderRadius: 14, padding: "9px 13px" },
   bubbleMine: { alignSelf: "flex-end", backgroundColor: C.leaf, borderBottomRightRadius: 4 },

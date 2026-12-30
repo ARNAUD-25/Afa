@@ -231,6 +231,7 @@ Les six premiers existent en maquette clair/sombre ; tablette et PC montrent le 
 | 2026-12-29 | Refonte web d'abord, Flutter ensuite | Dave |
 | 2026-12-29 | Lot 1 : jetons de statut nommés `--status-{neutral,pending,success,refused}-{ink,bg}`, tuiles `--tile-{green,gold,laterite}` ; festons de l'auvent posés par-dessus le haut de l'écran | Claude |
 | 2026-12-29 | Lot 2 : toutes les couleurs de l'app passent par les jetons ; trois jetons fixes pour ce qui est posé sur la forêt ; suppression et refus en `--red`, plus en latérite | Dave + Claude |
+| 2026-12-30 | Lot 3 : cadre de téléphone supprimé, app en plein écran ; colonne centrée de 720 px au maximum en attendant la navigation adaptative ; connexion en forêt sur toute la largeur ; modales centrées de 480 px au maximum | Dave + Claude |
 
 **Questions ouvertes pour le client :** vrais contacts AFA ; logo à conserver ou à redessiner ; photos réelles des produits (source) ; commission et conditions d'utilisation ; périmètre mobile v1 (admin et finance sur le web seulement ?).
 
